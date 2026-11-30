@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.FoodOrder" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Android Auto accent colors (CarColor.PRIMARY / SECONDARY). The host owns the rest of the styling. -->
+    <style name="CarAppTheme">
+        <item name="carColorPrimary">@color/brand_saffron</item>
+        <item name="carColorPrimaryDark">@color/brand_saffron_dark</item>
+        <item name="carColorSecondary">@color/brand_teal</item>
+        <item name="carColorSecondaryDark">@color/brand_teal_dark</item>
+    </style>
+</resources>

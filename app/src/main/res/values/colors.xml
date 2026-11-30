@@ -1,0 +1,8 @@
+<resources>
+    <!-- DriveBite brand: saffron + deep teal -->
+    <color name="ic_launcher_background">#F26B1D</color>
+    <color name="brand_saffron">#F26B1D</color>
+    <color name="brand_saffron_dark">#FFB68A</color>
+    <color name="brand_teal">#00897B</color>
+    <color name="brand_teal_dark">#4DB6AC</color>
+</resources>
