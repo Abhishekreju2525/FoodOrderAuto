@@ -76,7 +76,6 @@ data class StoreState(
     val wallets: List<Wallet> = emptyList(),
     val selectedWalletId: String = "",
     val cart: List<OrderLine> = emptyList(),
-    val themeId: String = "green",
     val darkMode: String = "system", // system | light | dark
     val demoAutoProgress: Boolean = true, // demo: auto-advance new orders to show notifications
 ) {

@@ -10,7 +10,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,50 +41,35 @@ import java.util.Locale
 
 // ---- Theme ----
 
-private data class Palette(val id: String, val label: String, val light: ColorScheme, val dark: ColorScheme)
-
-private fun scheme(dark: Boolean, p: Long, pc: Long, s: Long, sc: Long, t: Long): ColorScheme {
-    val on = if (dark) Color(0xFF1C1B1F) else Color.White
-    val onC = if (dark) Color(0xFFF4EFF4) else Color(0xFF1C1B1F)
-    return if (dark) darkColorScheme(
-        primary = Color(p), onPrimary = on, primaryContainer = Color(pc), onPrimaryContainer = onC,
-        secondary = Color(s), onSecondary = on, secondaryContainer = Color(sc), onSecondaryContainer = onC,
-        tertiary = Color(t),
-    ) else lightColorScheme(
-        primary = Color(p), onPrimary = on, primaryContainer = Color(pc), onPrimaryContainer = onC,
-        secondary = Color(s), onSecondary = on, secondaryContainer = Color(sc), onSecondaryContainer = onC,
-        tertiary = Color(t),
-    )
-}
-
-private val PALETTES = listOf(
-    Palette(
-        "green", "Green",
-        scheme(false, 0xFF107C41, 0xFFC4EED2, 0xFFB86E00, 0xFFFFDDB3, 0xFF2B6A4F),
-        scheme(true, 0xFF4CD08A, 0xFF005228, 0xFFFFC266, 0xFF633F00, 0xFF8FD5B0),
-    ),
-    Palette(
-        "saffron", "Saffron",
-        scheme(false, 0xFFC2410C, 0xFFFFDBCB, 0xFF00796B, 0xFFC8EFE9, 0xFFA15C00),
-        scheme(true, 0xFFFFB68A, 0xFF6E2A00, 0xFF6FD6C8, 0xFF00463F, 0xFFFFB95C),
-    ),
-    Palette(
-        "mint", "Mint",
-        scheme(false, 0xFF00796B, 0xFFB9F2E7, 0xFF4A6360, 0xFFCCE8E3, 0xFF44617A),
-        scheme(true, 0xFF5FDBC6, 0xFF00504A, 0xFFB1CCC7, 0xFF334B48, 0xFFACCAE6),
-    ),
-    Palette(
-        "berry", "Berry",
-        scheme(false, 0xFFA4005C, 0xFFFFD9E4, 0xFF74565F, 0xFFFFD9E2, 0xFF7C5635),
-        scheme(true, 0xFFFFB1C9, 0xFF7A0044, 0xFFE2BDC6, 0xFF5A3F47, 0xFFEFBD94),
-    ),
-    Palette(
-        "ocean", "Ocean",
-        scheme(false, 0xFF0061A4, 0xFFD1E4FF, 0xFF535F70, 0xFFD7E3F7, 0xFF6B5778),
-        scheme(true, 0xFF9ECAFF, 0xFF00497D, 0xFFBBC7DB, 0xFF3C4858, 0xFFD7BDE4),
-    ),
+// One brand scheme: the Android Auto green (#107C41) with subtle green-tinted surfaces.
+private val GREEN_LIGHT = lightColorScheme(
+    primary = Color(0xFF107C41), onPrimary = Color.White,
+    primaryContainer = Color(0xFFCDEFD9), onPrimaryContainer = Color(0xFF00210E),
+    secondary = Color(0xFFB86E00), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE3C2), onSecondaryContainer = Color(0xFF2C1800),
+    tertiary = Color(0xFF2B6A4F),
+    background = Color(0xFFF5FAF6), onBackground = Color(0xFF171D19),
+    surface = Color(0xFFF5FAF6), onSurface = Color(0xFF171D19),
+    surfaceVariant = Color(0xFFDCE8DF), onSurfaceVariant = Color(0xFF414943),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFEFF6F1),
+    surfaceContainer = Color(0xFFE9F2EC), surfaceContainerHigh = Color(0xFFE3EDE6),
+    surfaceContainerHighest = Color(0xFFDDE8E0),
+    outline = Color(0xFF717973), outlineVariant = Color(0xFFC0C9C2),
 )
-private const val DYNAMIC = "dynamic"
+private val GREEN_DARK = darkColorScheme(
+    primary = Color(0xFF4CD08A), onPrimary = Color(0xFF003919),
+    primaryContainer = Color(0xFF005228), onPrimaryContainer = Color(0xFFC4EED2),
+    secondary = Color(0xFFFFC266), onSecondary = Color(0xFF462A00),
+    secondaryContainer = Color(0xFF633F00), onSecondaryContainer = Color(0xFFFFDDB3),
+    tertiary = Color(0xFF8FD5B0),
+    background = Color(0xFF0F1512), onBackground = Color(0xFFDEE4DF),
+    surface = Color(0xFF0F1512), onSurface = Color(0xFFDEE4DF),
+    surfaceVariant = Color(0xFF404943), onSurfaceVariant = Color(0xFFC0C9C2),
+    surfaceContainerLowest = Color(0xFF0A0F0C), surfaceContainerLow = Color(0xFF171D19),
+    surfaceContainer = Color(0xFF1B211D), surfaceContainerHigh = Color(0xFF252B27),
+    surfaceContainerHighest = Color(0xFF303632),
+    outline = Color(0xFF8A938C), outlineVariant = Color(0xFF404943),
+)
 
 @Composable
 fun FoodTheme(content: @Composable () -> Unit) {
@@ -95,13 +79,7 @@ fun FoodTheme(content: @Composable () -> Unit) {
         "dark" -> true
         else -> isSystemInDarkTheme()
     }
-    val context = LocalContext.current
-    val colors = if (state.themeId == DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        val p = PALETTES.firstOrNull { it.id == state.themeId } ?: PALETTES[0]
-        if (dark) p.dark else p.light
-    }
+    val colors = if (dark) GREEN_DARK else GREEN_LIGHT
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -474,27 +452,6 @@ private fun OrderStatus.color(): Color = when (this) {
 @Composable
 private fun SettingsTab(state: StoreState) = Screen {
     item { Text("Settings", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
-    item { SectionTitle("Color theme") }
-    item {
-        val dark = MaterialTheme.colorScheme.background.let { (it.red + it.green + it.blue) < 1.5f }
-        val options = PALETTES.map { Triple(it.id, it.label, if (dark) it.dark.primary else it.light.primary) } +
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                listOf(Triple(DYNAMIC, "Wallpaper", if (dark) dynamicDarkColorScheme(LocalContext.current).primary
-                else dynamicLightColorScheme(LocalContext.current).primary))
-            } else emptyList()
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            items(options, key = { it.first }) { (id, label, color) ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { AppStore.setTheme(id) }) {
-                    Box(
-                        Modifier.size(52.dp).clip(CircleShape).background(color)
-                            .then(if (state.themeId == id) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier),
-                        contentAlignment = Alignment.Center,
-                    ) { if (state.themeId == id) Icon(painterResource(R.drawable.ic_check), null, tint = Color.White) }
-                    Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp))
-                }
-            }
-        }
-    }
     item { SectionTitle("Appearance") }
     item {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -56,9 +56,8 @@ object AppStore {
         s.copy(orders = s.orders.map { if (it.id == orderId) it.copy(status = status) else it })
     }
 
-    fun reset() = mutate { seed().copy(themeId = it.themeId, darkMode = it.darkMode, demoAutoProgress = it.demoAutoProgress) }
+    fun reset() = mutate { seed().copy(darkMode = it.darkMode, demoAutoProgress = it.demoAutoProgress) }
 
-    fun setTheme(id: String) = mutate { it.copy(themeId = id) }
     fun setDarkMode(mode: String) = mutate { it.copy(darkMode = mode) }
     fun setDemoAutoProgress(on: Boolean) = mutate { it.copy(demoAutoProgress = on) }
 
