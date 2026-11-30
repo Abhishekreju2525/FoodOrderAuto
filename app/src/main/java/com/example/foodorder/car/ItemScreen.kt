@@ -9,7 +9,7 @@ import com.example.foodorder.model.money
 import com.example.foodorder.store.AppStore
 
 /**
- * Quantity picker for one item. Opened from a menu grid (Add to cart) or from a cart row
+ * Quantity picker for one item. Opened from a menu row (Add to cart) or from a cart row
  * (Update / Remove). − and + icons sit in the action strip. There is deliberately no "Buy now":
  * Main -> Item -> Fulfillment -> Wallet -> Summary -> Result would exceed the 5-template limit,
  * so checkout always starts from the Cart tab.
@@ -34,7 +34,7 @@ class ItemScreen(carContext: CarContext, private val itemId: String) : Screen(ca
 
         val pane = Pane.Builder()
             .setImage(carContext.foodImage(item))
-            .addRow(Row.Builder().setTitle(item.name).addText("${item.price.money()} each").build())
+            .addRow(Row.Builder().setTitle(item.name).addText((listOf("${item.price.money()} each") + item.extras).joinToString(" · ")).build())
             .addRow(
                 Row.Builder().setTitle("Quantity: $qty")
                     .addText(coloredText("Subtotal ${(item.price * qty).money()}", CarColor.PRIMARY))

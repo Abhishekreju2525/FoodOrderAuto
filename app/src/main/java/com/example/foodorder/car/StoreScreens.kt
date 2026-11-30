@@ -26,8 +26,8 @@ private fun Store.place(label: String): Place =
 /**
  * Nearby stores on a map (POI PlaceListMapTemplate).
  * - Browse mode ([pickupLines] == null): tapping a store opens its details.
- * - Pickup mode: tapping a store selects it and continues checkout to payment.
- *   Main(Cart) -> this -> Wallet -> Summary -> Result = 5 templates (the limit).
+ * - Pickup mode: tapping a store selects it and continues checkout to the summary.
+ *   Main(Cart) -> Fulfillment -> this -> Summary -> Result = 5 templates (the limit).
  */
 class StoresMapScreen(
     carContext: CarContext,
@@ -49,7 +49,7 @@ class StoresMapScreen(
                     .setOnClickListener {
                         if (pickupLines != null) {
                             screenManager.push(
-                                WalletScreen(carContext, pickupLines, Fulfillment.STORESIDE_PICKUP, store.id),
+                                SummaryScreen(carContext, pickupLines, Fulfillment.STORESIDE_PICKUP, store.id),
                             )
                         } else {
                             screenManager.push(StoreDetailScreen(carContext, store.id))

@@ -60,6 +60,11 @@ private fun scheme(dark: Boolean, p: Long, pc: Long, s: Long, sc: Long, t: Long)
 
 private val PALETTES = listOf(
     Palette(
+        "green", "Green",
+        scheme(false, 0xFF107C41, 0xFFC4EED2, 0xFFB86E00, 0xFFFFDDB3, 0xFF2B6A4F),
+        scheme(true, 0xFF4CD08A, 0xFF005228, 0xFFFFC266, 0xFF633F00, 0xFF8FD5B0),
+    ),
+    Palette(
         "saffron", "Saffron",
         scheme(false, 0xFFC2410C, 0xFFFFDBCB, 0xFF00796B, 0xFFC8EFE9, 0xFFA15C00),
         scheme(true, 0xFFFFB68A, 0xFF6E2A00, 0xFF6FD6C8, 0xFF00463F, 0xFFFFB95C),
@@ -254,6 +259,10 @@ private fun MenuCard(item: MenuItem, qty: Int) {
                     }
                 }
                 Text(item.price.money(), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                if (item.extras.isNotEmpty()) {
+                    Text(item.extras.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             if (qty == 0) {
                 FilledTonalButton(onClick = { AppStore.addToCart(item) }) { Text("Add") }
@@ -429,11 +438,12 @@ private fun OrderCard(o: Order) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(o.summary, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text(o.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.width(8.dp))
                     StatusBadge(o.status)
                 }
-                Text("${o.total.money()} · ${o.fulfillmentText} · ${o.walletName}", style = MaterialTheme.typography.bodyMedium)
+                Text(o.summary, style = MaterialTheme.typography.bodyMedium)
+                Text("${o.total.money()} · ${o.placeText} · ${o.walletName}", style = MaterialTheme.typography.bodyMedium)
                 Text(o.dateMillis.dateTime(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -517,7 +527,7 @@ private fun SettingsTab(state: StoreState) = Screen {
     item { SectionTitle("Photo credits") }
     item {
         Text(
-            "Food photos from Wikimedia Commons, cropped and resized:\n" + PHOTO_CREDITS.joinToString("\n") { "• $it" },
+            "Image credits:\n" + PHOTO_CREDITS.joinToString("\n") { "• $it" },
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

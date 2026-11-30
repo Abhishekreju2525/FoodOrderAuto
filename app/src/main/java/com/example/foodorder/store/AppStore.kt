@@ -27,7 +27,21 @@ object AppStore {
         prefs = p
         _state.value = p.getString(KEY, null)
             ?.let { runCatching { json.decodeFromString(StoreState.serializer(), it) }.getOrNull() }
+            ?.let(::migrate)
             ?: seed()
+    }
+
+    /** Refreshes menu details from [CATALOG] and numbers orders saved before order numbers existed. */
+    private fun migrate(s: StoreState): StoreState {
+        val byId = CATALOG.associateBy { it.id }
+        var next = (s.orders.maxOfOrNull { it.number } ?: 0).coerceAtLeast(FIRST_ORDER_NUMBER - 1)
+        val numbered = s.orders.sortedBy { it.dateMillis }
+            .associate { o -> o.id to (if (o.number > 0) o.number else ++next) }
+        return s.copy(
+            menu = CATALOG,
+            cart = s.cart.map { l -> byId[l.item.id]?.let { l.copy(item = it) } ?: l },
+            orders = s.orders.map { it.copy(number = numbered.getValue(it.id)) },
+        )
     }
 
     // ---- Mutations ----
@@ -100,6 +114,7 @@ object AppStore {
             status = OrderStatus.PLACED,
             dateMillis = System.currentTimeMillis(),
             storeName = if (fulfillment == Fulfillment.STORESIDE_PICKUP) store?.name else null,
+            number = (s.orders.maxOfOrNull { it.number } ?: (FIRST_ORDER_NUMBER - 1)) + 1,
         )
         mutate { cur ->
             cur.copy(
@@ -113,6 +128,20 @@ object AppStore {
         return Result.success(order)
     }
 
+    private const val FIRST_ORDER_NUMBER = 1001
+
+    /** The menu. Name, price, calories and portion size are refreshed from here on every launch. */
+    private val CATALOG = listOf(
+        MenuItem("burger", "Cheeseburger", 249.0, true, 550, "Single patty"),
+        MenuItem("fries", "Fries", 119.0, true, 320, "Medium · 120 g"),
+        MenuItem("chicken", "Chicken Sandwich", 279.0, false, 480, "Toasted"),
+        MenuItem("pizza", "Pepperoni Pizza", 399.0, true, 820, "Medium · 10 in"),
+        MenuItem("salad", "Caesar Salad", 229.0, false, 260, "Bowl · 250 g"),
+        MenuItem("coffee", "Iced Coffee", 149.0, true, 140, "Regular · 350 ml"),
+        MenuItem("shake", "Chocolate Shake", 179.0, false, 410, "Regular · 400 ml"),
+        MenuItem("tacos", "Fish Tacos", 329.0, true, 450, "2 pcs"),
+    )
+
     // ---- Internals ----
 
     @Synchronized
@@ -123,22 +152,14 @@ object AppStore {
     }
 
     private fun seed(): StoreState {
-        val menu = listOf(
-            MenuItem("burger", "Cheeseburger", 249.0, true),
-            MenuItem("fries", "Fries", 119.0, true),
-            MenuItem("chicken", "Chicken Sandwich", 279.0, false),
-            MenuItem("pizza", "Margherita Pizza", 399.0, true),
-            MenuItem("salad", "Caesar Salad", 229.0, false),
-            MenuItem("coffee", "Iced Coffee", 149.0, true),
-            MenuItem("shake", "Chocolate Shake", 179.0, false),
-            MenuItem("tacos", "Fish Tacos", 329.0, true),
-        )
+        val menu = CATALOG
         val wallets = listOf(
             Wallet("gpay", "Google Pay", 1500.0),
             Wallet("corporate", "Corporate Card", 10000.0),
             Wallet("gift", "Gift Card", 300.0), // low on purpose: exercises the warning
         )
-        fun order(lines: List<OrderLine>, f: Fulfillment, wallet: String, s: OrderStatus, hoursAgo: Double) = Order(
+        fun order(lines: List<OrderLine>, f: Fulfillment, wallet: String, s: OrderStatus, hoursAgo: Double, n: Int) = Order(
+            number = n,
             storeName = if (f == Fulfillment.STORESIDE_PICKUP) SAMPLE_STORES.first().name else null,
             id = UUID.randomUUID().toString(),
             items = lines,
@@ -149,11 +170,11 @@ object AppStore {
             dateMillis = System.currentTimeMillis() - (hoursAgo * 3_600_000).toLong(),
         )
         val orders = listOf(
-            order(listOf(OrderLine(menu[3], 1)), Fulfillment.DELIVERY, "Corporate Card", OrderStatus.PREPARING, 0.25),
-            order(listOf(OrderLine(menu[5], 2)), Fulfillment.STORESIDE_PICKUP, "Google Pay", OrderStatus.READY, 3.0),
+            order(listOf(OrderLine(menu[3], 1)), Fulfillment.DELIVERY, "Corporate Card", OrderStatus.PREPARING, 0.25, FIRST_ORDER_NUMBER + 2),
+            order(listOf(OrderLine(menu[5], 2)), Fulfillment.STORESIDE_PICKUP, "Google Pay", OrderStatus.READY, 3.0, FIRST_ORDER_NUMBER + 1),
             order(
                 listOf(OrderLine(menu[0], 2), OrderLine(menu[1], 1)),
-                Fulfillment.STORESIDE_PICKUP, "Gift Card", OrderStatus.DELIVERED, 28.0,
+                Fulfillment.STORESIDE_PICKUP, "Gift Card", OrderStatus.DELIVERED, 28.0, FIRST_ORDER_NUMBER,
             ),
         )
         return StoreState(menu, orders, wallets, wallets[0].id)

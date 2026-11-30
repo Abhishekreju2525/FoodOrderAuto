@@ -19,11 +19,11 @@ class OrderDetailScreen(carContext: CarContext, private val orderId: String) : S
         val pane = Pane.Builder()
             .addRow(Row.Builder().setTitle(o.summary).addText(o.dateMillis.dateTime()).build())
             .addRow(Row.Builder().setTitle("Status").addText(coloredText(o.status.label, o.status.carColor())).build())
-            .addRow(Row.Builder().setTitle(o.fulfillmentText).addText("Paid with ${o.walletName}").build())
-            .addRow(Row.Builder().setTitle("Total").addText(o.total.money()).build())
+            .addRow(Row.Builder().setTitle(o.placeText).addText("Paid with ${o.walletName}").build())
+            .addRow(Row.Builder().setTitle("Total").addText(coloredText(o.total.money(), CarColor.PRIMARY)).build())
             .addAction(Action.Builder().setTitle("Done").setOnClickListener { screenManager.pop() }.build())
             .build()
 
-        return PaneTemplate.Builder(pane).setTitle("Order").setHeaderAction(Action.BACK).build()
+        return PaneTemplate.Builder(pane).setTitle(o.title).setHeaderAction(Action.BACK).build()
     }
 }

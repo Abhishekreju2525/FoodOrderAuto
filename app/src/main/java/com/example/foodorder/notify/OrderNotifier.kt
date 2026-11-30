@@ -88,7 +88,7 @@ object OrderNotifier {
         )
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_restaurant)
-            .setColor(ContextCompat.getColor(ctx, R.color.brand_saffron))
+            .setColor(ContextCompat.getColor(ctx, R.color.brand_green))
             .setContentTitle(title)
             .setContentText(text)
             .setCategory(NotificationCompat.CATEGORY_STATUS)

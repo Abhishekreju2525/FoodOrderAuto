@@ -21,7 +21,20 @@ enum class OrderStatus(val label: String) {
 }
 
 @Serializable
-data class MenuItem(val id: String, val name: String, val price: Double, val isFavorite: Boolean)
+data class MenuItem(
+    val id: String,
+    val name: String,
+    val price: Double,
+    val isFavorite: Boolean,
+    val kcal: Int = 0, // 0 = unknown
+    val size: String = "", // portion / quantity, e.g. "Medium · 120 g"; blank if not applicable
+) {
+    /** Calories and portion, skipping what doesn't apply: ["550 kcal", "Single patty"]. */
+    val extras: List<String> get() = listOfNotNull(kcal.takeIf { it > 0 }?.let { "$it kcal" }, size.ifBlank { null })
+
+    /** "₹249 · 550 kcal · Single patty". */
+    val details: String get() = (listOf(price.money()) + extras).joinToString(" · ")
+}
 
 // (MenuItem, qty) pair
 @Serializable
@@ -39,7 +52,14 @@ data class Order(
     val status: OrderStatus,
     val dateMillis: Long,
     val storeName: String? = null, // set for storeside pickup
+    val number: Int = 0, // human-facing order number, e.g. 1004
 ) {
+    /** "Order #1004". */
+    val title: String get() = "Order #$number"
+
+    /** "Pickup · DriveBite Koramangala" or "Delivery · Your location". */
+    val placeText: String get() = if (storeName != null) "Pickup · $storeName" else "Delivery · Your location"
+
     /** "Delivery" or "Storeside Pickup · DriveBite Koramangala". */
     val fulfillmentText: String get() = if (storeName != null) "${fulfillment.label} · $storeName" else fulfillment.label
 
@@ -56,7 +76,7 @@ data class StoreState(
     val wallets: List<Wallet> = emptyList(),
     val selectedWalletId: String = "",
     val cart: List<OrderLine> = emptyList(),
-    val themeId: String = "saffron",
+    val themeId: String = "green",
     val darkMode: String = "system", // system | light | dark
     val demoAutoProgress: Boolean = true, // demo: auto-advance new orders to show notifications
 ) {
