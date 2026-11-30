@@ -1,8 +1,8 @@
 # Image credits
 
 Menu images are the 3D food illustrations from [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji)
-(© Microsoft Corporation, MIT License). Each was trimmed, placed on a shared soft cream-to-mint background tile
-with a contact shadow, and exported as a 384×384 PNG.
+(© Microsoft Corporation, MIT License). Each was trimmed, centered and exported as a 384×384 PNG with a
+transparent background.
 
 | Item | Fluent Emoji asset |
 |---|---|

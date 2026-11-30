@@ -20,5 +20,5 @@ fun MenuItem.photoRes(): Int? = when (id) {
 /** Attribution for the bundled food images. */
 val PHOTO_CREDITS: List<String> = listOf(
     "Food illustrations: Microsoft Fluent Emoji (3D), © Microsoft Corporation, MIT License",
-    "Composited onto a shared background tile and resized to 384×384",
+    "Trimmed and centered on a transparent 384×384 canvas",
 )
